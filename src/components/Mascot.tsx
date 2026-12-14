@@ -3,8 +3,9 @@ import { Image, ImageSourcePropType, StyleSheet, Text, View } from "react-native
 // 캐릭터 이미지를 쓰려면:
 // 1) assets/mascot/mascot.png 파일을 넣고
 // 2) 아래 MASCOT_IMAGE 를 require("../../assets/mascot/mascot.png") 로 바꾸세요.
+// (null 이면 아래 이모지가 나옵니다)
 const MASCOT_IMAGE: ImageSourcePropType | null = null;
-const FALLBACK_EMOJI = "🐶";
+const FALLBACK_EMOJI = "👧🏻";
 
 type Props = { size?: number; message?: string };
 
@@ -29,7 +30,7 @@ export function Mascot({ size = 80, message }: Props) {
 
 const styles = StyleSheet.create({
   wrap: { flexDirection: "row", alignItems: "center", gap: 10 },
-  circle: { backgroundColor: "#EAF5FF", alignItems: "center", justifyContent: "center" },
-  bubble: { backgroundColor: "#EAF5FF", borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8 },
+  circle: { backgroundColor: "rgba(234,245,255,0.9)", alignItems: "center", justifyContent: "center" },
+  bubble: { backgroundColor: "rgba(234,245,255,0.85)", borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8 },
   bubbleText: { fontSize: 16, fontWeight: "600", color: "#3B6E94" },
 });
