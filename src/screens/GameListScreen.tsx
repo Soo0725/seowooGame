@@ -39,12 +39,12 @@ export function GameListScreen({ onSelect, onBack }: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1, alignSelf: "stretch", alignItems: "center", justifyContent: "center", gap: 20 },
-  title: { fontSize: 28, fontWeight: "800", color: C.skyDark },
-  grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 16, width: 320 },
-  item: { width: 150, height: 150, borderRadius: 28, alignItems: "center", justifyContent: "center", backgroundColor: C.softA, borderWidth: 2, borderColor: C.sky },
-  disabled: { backgroundColor: "rgba(247,248,249,0.6)", borderColor: C.line },
-  emoji: { fontSize: 44 },
-  name: { fontSize: 22, fontWeight: "800", color: C.text, marginTop: 4 },
-  soon: { fontSize: 13, color: C.muted, marginTop: 2 },
+  wrap: { flex: 1, alignSelf: "stretch", alignItems: "center", justifyContent: "center", gap: 16 },
+  title: { fontSize: 24, fontWeight: "800", color: C.skyDark },
+  grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 12, width: 260 },
+  item: { width: 124, height: 124, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(244,249,255,0.55)", borderWidth: 1.5, borderColor: C.sky },
+  disabled: { backgroundColor: "rgba(247,248,249,0.45)", borderColor: C.line },
+  emoji: { fontSize: 34 },
+  name: { fontSize: 18, fontWeight: "800", color: C.text, marginTop: 4 },
+  soon: { fontSize: 11, color: C.muted, marginTop: 2 },
 });

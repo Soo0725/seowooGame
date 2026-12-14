@@ -112,7 +112,11 @@ function Game({ level, onBack }: { level: Level; onBack: () => void }) {
       >
         <View style={styles.overlay}>
           <View style={styles.popup}>
-            <Mascot size={88} />
+            {winner ? (
+              <View style={[styles.popupStone, winner === 1 ? styles.popupStoneBlack : styles.popupStoneWhite]} />
+            ) : (
+              <Mascot size={88} />
+            )}
             <Text style={styles.popupTitle}>
               {draw ? "비겼어요!" : `${winner === 1 ? "검은" : "흰"} 돌 승리!`}
             </Text>
@@ -181,28 +185,31 @@ function Game({ level, onBack }: { level: Level; onBack: () => void }) {
 const styles = StyleSheet.create({
   menu: { flex: 1, alignSelf: "stretch", alignItems: "center", justifyContent: "center", gap: 14 },
   game: { alignItems: "center", gap: 12 },
-  title: { fontSize: 26, fontWeight: "800", color: C.skyDark },
-  status: { fontSize: 18, fontWeight: "600", color: C.text },
+  title: { fontSize: 22, fontWeight: "800", color: C.skyDark },
+  status: { fontSize: 16, fontWeight: "600", color: C.text },
   levelBtn: {
-    backgroundColor: C.softA,
-    width: 280,
-    paddingVertical: 14,
+    backgroundColor: "rgba(244,249,255,0.55)",
+    width: 240,
+    paddingVertical: 12,
     borderRadius: 22,
     alignItems: "center",
-    borderWidth: 2,
+    borderWidth: 1.5,
     borderColor: C.sky,
   },
-  levelName: { color: C.skyDark, fontSize: 22, fontWeight: "800" },
-  levelDesc: { color: C.text, fontSize: 14, marginTop: 2 },
+  levelName: { color: C.skyDark, fontSize: 18, fontWeight: "800" },
+  levelDesc: { color: C.text, fontSize: 12, marginTop: 2 },
   boardFrame: { backgroundColor: C.soft, borderRadius: 24, borderWidth: 2, borderColor: C.line },
   board: { backgroundColor: C.bg, borderRadius: 18, overflow: "hidden" },
   cell: { alignItems: "center", justifyContent: "center", borderWidth: 0.5, borderColor: C.line },
   row: { flexDirection: "row", gap: 12 },
-  btn: { backgroundColor: C.skyA, paddingHorizontal: 24, paddingVertical: 12, borderRadius: 24 },
+  btn: { backgroundColor: C.skyA, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 22 },
   btnGray: { backgroundColor: C.grayA },
-  btnText: { color: "#fff", fontSize: 18, fontWeight: "700" },
+  btnText: { color: "#fff", fontSize: 16, fontWeight: "700" },
   overlay: { flex: 1, backgroundColor: "rgba(43,58,71,0.35)", alignItems: "center", justifyContent: "center" },
   popup: { backgroundColor: C.bg, width: 300, borderRadius: 28, padding: 24, alignItems: "center", gap: 10 },
+  popupStone: { width: 88, height: 88, borderRadius: 44, borderWidth: 3 },
+  popupStoneBlack: { backgroundColor: "#33414E", borderColor: "#33414E" },
+  popupStoneWhite: { backgroundColor: "#FFFFFF", borderColor: C.sky },
   popupTitle: { fontSize: 26, fontWeight: "800", color: C.skyDark },
   popupSub: { fontSize: 16, color: C.text, marginBottom: 6 },
   popupBtn: { width: 220, alignItems: "center" },

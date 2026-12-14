@@ -24,12 +24,12 @@ export function HomeScreen({ onStudy, onGame }: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { alignItems: "center", gap: 16 },
-  title: { fontSize: 30, fontWeight: "800", color: C.skyDark, marginBottom: 6 },
-  card: { width: 300, paddingVertical: 22, borderRadius: 28, alignItems: "center", borderWidth: 2 },
-  game: { backgroundColor: C.softA, borderColor: C.sky },
-  study: { backgroundColor: "rgba(255,245,248,0.8)", borderColor: C.pink },
-  emoji: { fontSize: 44 },
-  cardTitle: { fontSize: 26, fontWeight: "800", color: C.text, marginTop: 4 },
-  cardDesc: { fontSize: 14, color: C.muted, marginTop: 2 },
+  wrap: { alignItems: "center", gap: 12 },
+  title: { fontSize: 26, fontWeight: "800", color: C.skyDark, marginBottom: 4 },
+  card: { width: 240, paddingVertical: 14, borderRadius: 22, alignItems: "center", borderWidth: 1.5 },
+  game: { backgroundColor: "rgba(244,249,255,0.55)", borderColor: C.sky },
+  study: { backgroundColor: "rgba(255,245,248,0.55)", borderColor: C.pink },
+  emoji: { fontSize: 34 },
+  cardTitle: { fontSize: 20, fontWeight: "800", color: C.text, marginTop: 2 },
+  cardDesc: { fontSize: 12, color: C.muted, marginTop: 2 },
 });

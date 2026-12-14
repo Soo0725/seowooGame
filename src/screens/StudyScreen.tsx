@@ -16,6 +16,6 @@ export function StudyScreen({ onBack }: { onBack: () => void }) {
 
 const styles = StyleSheet.create({
   wrap: { flex: 1, alignSelf: "stretch", alignItems: "center", justifyContent: "center", gap: 14 },
-  title: { fontSize: 28, fontWeight: "800", color: C.skyDark },
-  desc: { fontSize: 16, color: C.text },
+  title: { fontSize: 24, fontWeight: "800", color: C.skyDark },
+  desc: { fontSize: 14, color: C.text },
 });
