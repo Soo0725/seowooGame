@@ -1,13 +1,16 @@
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
+import { AlphabetScreen } from "./src/screens/AlphabetScreen";
 import { GomokuScreen } from "./src/games/gomoku/GomokuScreen";
 import { GameListScreen } from "./src/screens/GameListScreen";
+import { HanjaScreen } from "./src/screens/HanjaScreen";
 import { HomeScreen } from "./src/screens/HomeScreen";
+import { PhonicsQuizScreen } from "./src/screens/PhonicsQuizScreen";
 import { StudyScreen } from "./src/screens/StudyScreen";
 import { C } from "./src/theme";
 
-type Screen = "home" | "games" | "study" | "gomoku";
+type Screen = "home" | "games" | "study" | "hanja" | "alphabet" | "phonicsQuiz" | "gomoku";
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>("home");
@@ -28,7 +31,12 @@ export default function App() {
         {screen === "games" && (
           <GameListScreen onSelect={(id) => setScreen(id)} onBack={() => setScreen("home")} />
         )}
-        {screen === "study" && <StudyScreen onBack={() => setScreen("home")} />}
+        {screen === "study" && (
+          <StudyScreen onSelect={(id) => setScreen(id)} onBack={() => setScreen("home")} />
+        )}
+        {screen === "hanja" && <HanjaScreen onBack={() => setScreen("study")} />}
+        {screen === "alphabet" && <AlphabetScreen onBack={() => setScreen("study")} />}
+        {screen === "phonicsQuiz" && <PhonicsQuizScreen onBack={() => setScreen("study")} />}
         {screen === "gomoku" && <GomokuScreen onExit={() => setScreen("games")} />}
         <StatusBar style="dark" />
       </View>
