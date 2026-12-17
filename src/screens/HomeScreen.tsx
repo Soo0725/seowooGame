@@ -17,7 +17,7 @@ export function HomeScreen({ onStudy, onGame }: Props) {
       <Pressable onPress={onStudy} style={[styles.card, styles.study]}>
         <Text style={styles.emoji}>📚</Text>
         <Text style={styles.cardTitle}>공부하기</Text>
-        <Text style={styles.cardDesc}>준비 중이에요</Text>
+        <Text style={styles.cardDesc}>한자 · 알파벳 · 파닉스 퀴즈</Text>
       </Pressable>
     </View>
   );

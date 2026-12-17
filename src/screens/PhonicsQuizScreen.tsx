@@ -1,25 +1,54 @@
-import { setAudioModeAsync, useAudioPlayer } from "expo-audio";
+import { createAudioPlayer, setAudioModeAsync } from "expo-audio";
 import * as Speech from "expo-speech";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { BackButton } from "../components/BackButton";
 import { Mascot } from "../components/Mascot";
 import { Letter } from "../data/alphabet";
 import { LEVELS, makeQuestions, Question } from "../engines/phonics/quiz";
 import { C } from "../theme";
 
+const WIN_SOUND = require("../../assets/sounds/win.wav");
+
+// iOS: 음성이 앱의 오디오 세션을 같이 쓰게 해서 효과음과 충돌하지 않게 한다 (다른 플랫폼은 무시)
+const SPEECH_OPTS = { useApplicationAudioSession: true };
+
+// 효과음은 재생할 때마다 새 플레이어를 만들어 쓴다.
+// (한 플레이어를 되감아 재사용하면 iOS에서 두 번째부터 소리가 안 나는 경우가 있음)
+async function playWin() {
+  // 아이폰: 음성(TTS)이 끝나면 오디오 세션이 꺼질 수 있어서, 재생 직전에 다시 켜 준다.
+  // 웹(사파리)은 터치 직후 즉시 재생해야 하므로 기다리지 않는다.
+  if (Platform.OS !== "web") {
+    await setAudioModeAsync({ playsInSilentMode: true }).catch(() => {});
+  }
+  const player = createAudioPlayer(WIN_SOUND);
+  let done = false;
+  const release = () => {
+    if (done) return;
+    done = true;
+    try {
+      player.remove();
+    } catch {}
+  };
+  player.addListener("playbackStatusUpdate", (st) => {
+    if (st.didJustFinish) release();
+  });
+  setTimeout(release, 4000); // 안전장치
+  player.play();
+}
+
 type Phase = "level" | "play" | "result";
 
 // 파닉스 소리(한국어 음성) → 단어(영어 음성)
 function speakSound(l: Letter) {
   Speech.stop();
-  Speech.speak(l.ko, { language: "ko-KR", rate: 0.8 });
-  Speech.speak(l.word, { language: "en-US", rate: 0.8 });
+  Speech.speak(l.ko, { language: "ko-KR", rate: 0.8, ...SPEECH_OPTS });
+  Speech.speak(l.word, { language: "en-US", rate: 0.8, ...SPEECH_OPTS });
 }
 
 function speakWord(l: Letter) {
   Speech.stop();
-  Speech.speak(l.word, { language: "en-US", rate: 0.8 });
+  Speech.speak(l.word, { language: "en-US", rate: 0.8, ...SPEECH_OPTS });
 }
 
 function speakQuestion(q: Question) {
@@ -37,8 +66,6 @@ export function PhonicsQuizScreen({ onBack }: { onBack: () => void }) {
   const [score, setScore] = useState(0); // 한 번에 맞힌 개수
   const [message, setMessage] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const winSound = useAudioPlayer(require("../../assets/sounds/win.wav"));
-
   useEffect(() => {
     setAudioModeAsync({ playsInSilentMode: true }).catch(() => {});
     return () => {
@@ -72,13 +99,10 @@ export function PhonicsQuizScreen({ onBack }: { onBack: () => void }) {
         setSolved(true);
         setMessage("딩동댕! 🎉");
         if (wrong.size === 0) setScore((s) => s + 1);
-        Speech.stop();
-        Speech.speak("잘했어요!", { language: "ko-KR" });
+        playWin();
         timer.current = setTimeout(() => {
           if (qi + 1 >= questions.length) {
             setPhase("result");
-            winSound.seekTo(0);
-            winSound.play();
           } else {
             setQi(qi + 1);
             setWrong(new Set());
@@ -92,7 +116,7 @@ export function PhonicsQuizScreen({ onBack }: { onBack: () => void }) {
         speakQuestion(q);
       }
     },
-    [q, solved, wrong, qi, questions.length, winSound],
+    [q, solved, wrong, qi, questions.length],
   );
 
   // ── 단계 고르기 ──

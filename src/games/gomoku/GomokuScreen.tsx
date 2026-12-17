@@ -103,7 +103,9 @@ function Game({ level, onBack }: { level: Level; onBack: () => void }) {
       : `${turn === 1 ? "검은" : "흰"} 돌 차례야`;
 
   return (
-    <View style={styles.game}>
+    <View style={styles.gameWrap}>
+      <BackButton onPress={onBack} label="← 그만하기" />
+      <View style={styles.game}>
       <Modal
         visible={showResult}
         transparent
@@ -178,12 +180,14 @@ function Game({ level, onBack }: { level: Level; onBack: () => void }) {
           <Text style={styles.btnText}>단계 선택</Text>
         </Pressable>
       </View>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   menu: { flex: 1, alignSelf: "stretch", alignItems: "center", justifyContent: "center", gap: 14 },
+  gameWrap: { flex: 1, alignSelf: "stretch", alignItems: "center", justifyContent: "center" },
   game: { alignItems: "center", gap: 12 },
   title: { fontSize: 22, fontWeight: "800", color: C.skyDark },
   status: { fontSize: 16, fontWeight: "600", color: C.text },
