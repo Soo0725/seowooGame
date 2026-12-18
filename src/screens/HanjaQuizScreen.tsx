@@ -7,7 +7,7 @@ import { Mascot } from "../components/Mascot";
 import { Hanja, HANJA_8 } from "../data/hanja8";
 import { HanjaQuestion, makeHanjaQuestions, reading } from "../engines/hanja/quiz";
 import { loadWrong, recordAnswer, WrongMap } from "../storage/hanjaWrong";
-import { C, M, PAD } from "../theme";
+import { C, M, PAD, useUsableHeight } from "../theme";
 import { playWin, SPEECH_OPTS } from "../utils/sound";
 
 type Phase = "start" | "play" | "result";
@@ -30,7 +30,8 @@ function wrongHanja(wrongMap: WrongMap): Hanja[] {
 }
 
 export function HanjaQuizScreen({ onBack }: { onBack: () => void }) {
-  const { width: winW, height: winH } = useWindowDimensions();
+  const { width: winW } = useWindowDimensions();
+  const winH = useUsableHeight();
   const boxH = Math.min(420, Math.max(160, winH - PROMPT_RESERVED_H));
   const boxW = Math.min(boxH * 1.15, winW * 0.8);
   const [phase, setPhase] = useState<Phase>("start");

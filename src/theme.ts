@@ -1,3 +1,5 @@
+import { useWindowDimensions } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 export const C = {
   bg: "#FFFFFF",
   soft: "#F4F9FF",
@@ -14,8 +16,8 @@ export const C = {
   softA: "rgba(244,249,255,0.8)",
 };
 
-// 화면 위쪽에는 뒤로가기 버튼·메뉴 경로 줄(top 72 ~ 110)이 있으므로, 내용은 그 아래에서 시작한다.
-export const PAD = { top: 118, bottom: 32 };
+// 화면 위쪽에는 뒤로가기 버튼·메뉴 경로 줄(top 16 ~ 54, 안전 영역 아래)이 있으므로, 내용은 그 아래에서 시작한다.
+export const PAD = { top: 62, bottom: 32 };
 
 // 메뉴·선택 화면 공통 스타일 (화면마다 따로 정하지 말고 여기 값을 쓴다)
 export const M = {
@@ -51,3 +53,10 @@ export const M = {
   squareEmoji: { fontSize: 34, color: C.text } as const,
   squareName: { fontSize: 18, fontWeight: "800", color: C.text, marginTop: 4 } as const,
 };
+
+// 안전 영역(노치·하단 바)을 뺀, 화면 내용이 실제로 쓸 수 있는 높이
+export function useUsableHeight() {
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  return height - insets.top - insets.bottom;
+}

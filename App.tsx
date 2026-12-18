@@ -1,5 +1,6 @@
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
+import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image, StyleSheet, View } from "react-native";
 import { Breadcrumb, Crumb } from "./src/components/Breadcrumb";
 import { AlphabetScreen } from "./src/screens/AlphabetScreen";
@@ -15,6 +16,15 @@ import { C } from "./src/theme";
 type Screen = "home" | "games" | "study" | "hanjaMenu" | "englishMenu" | "hanja" | "hanjaQuiz" | "alphabet" | "phonicsQuiz" | "gomoku";
 
 export default function App() {
+  return (
+    <SafeAreaProvider>
+      <AppContent />
+    </SafeAreaProvider>
+  );
+}
+
+function AppContent() {
+  const insets = useSafeAreaInsets(); // 노치·상태 표시줄·하단 바 높이 (웹은 0)
   const [screen, setScreen] = useState<Screen>("home");
 
   // 모든 화면 공통: 메뉴 경로 (앞쪽 항목은 눌러서 해당 메뉴로 이동, 홈은 표시 안 함)
@@ -44,7 +54,7 @@ export default function App() {
         resizeMode="cover"
       />
       {/* 글자가 잘 보이도록 배경 위에 옅은 흰 막을 덮음 */}
-      <View style={styles.container}>
+      <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
         {screen === "home" && (
           <HomeScreen onGame={() => setScreen("games")} onStudy={() => setScreen("study")} />
         )}

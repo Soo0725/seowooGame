@@ -10,6 +10,6 @@ export function BackButton({ onPress, label = "← 뒤로" }: { onPress: () => v
 }
 
 const styles = StyleSheet.create({
-  btn: { position: "absolute", top: 72, left: 20, paddingVertical: 9, paddingHorizontal: 16, borderRadius: 20, backgroundColor: "rgba(244,249,255,0.55)" },
+  btn: { position: "absolute", top: 16, left: 20, paddingVertical: 9, paddingHorizontal: 16, borderRadius: 20, backgroundColor: "rgba(244,249,255,0.55)" },
   text: { fontSize: 16, fontWeight: "700", color: C.skyDark },
 });

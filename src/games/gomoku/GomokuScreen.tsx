@@ -13,7 +13,7 @@ import {
   createBoard,
   placeStone,
 } from "../../engines/gomoku/rules";
-import { C, M, PAD } from "../../theme";
+import { C, M, PAD, useUsableHeight } from "../../theme";
 
 export function GomokuScreen({ onExit }: { onExit: () => void }) {
   const [level, setLevel] = useState<Level | null>(null);
@@ -45,7 +45,8 @@ function LevelSelect({ onSelect, onExit }: { onSelect: (l: Level) => void; onExi
 }
 
 function Game({ level, onBack }: { level: Level; onBack: () => void }) {
-  const { width, height } = useWindowDimensions();
+  const { width } = useWindowDimensions();
+  const height = useUsableHeight();
   const { size, winLength } = level;
   // 판 크기: 가로뿐 아니라 세로에도 맞춘다 (위아래 여백 + 제목·마스코트·버튼 등 약 190)
   const cell = Math.floor(Math.min(width - 40, 520, height - PAD.top - PAD.bottom - 190) / size);

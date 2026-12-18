@@ -11,7 +11,7 @@ import {
   View,
 } from "react-native";
 import * as Speech from "expo-speech";
-import { C, M, PAD } from "../theme";
+import { C, M, useUsableHeight } from "../theme";
 import { BackButton } from "./BackButton";
 
 const AUTO_MS = 3000;
@@ -26,7 +26,7 @@ const HEADER_H = 52;
 const READING_H = 68;
 const SPEAKER_SIZE = 28;
 // 카드 밖 세로 공간: 위아래 여백 + 제목·번호·이동 버튼·옵션·간격(약 200, 카드 아래 여유 포함)
-const DECK_PAD = { top: 110, bottom: 64 }; // 위: 뒤로가기·경로 줄 바로 아래, 아래: 배포 배지·홈바 여유
+const DECK_PAD = { top: 54, bottom: 64 }; // 위: 뒤로가기·경로 줄 바로 아래, 아래: 배포 배지·홈바 여유
 const RESERVED_H = DECK_PAD.top + DECK_PAD.bottom + 190;
 
 function Toggle({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
@@ -56,7 +56,8 @@ type Props<T> = {
 };
 
 export function CardDeck<T>({ title, items, keyOf, renderFront, renderReading, speak, hideLabel, renderImage, onBack }: Props<T>) {
-  const { width: winW, height: winH } = useWindowDimensions();
+  const { width: winW } = useWindowDimensions();
+  const winH = useUsableHeight();
   // 가로·세로 모두 화면에 맞는 가장 큰 배율 (패드에서는 크게, 작은 화면에서는 넘치지 않게)
   const scale = Math.min(MAX_SCALE, (winW * 0.8) / BASE_W, Math.max(280, winH - RESERVED_H) / BASE_H);
   const cardW = BASE_W * scale;
