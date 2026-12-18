@@ -1,7 +1,7 @@
 import { setAudioModeAsync } from "expo-audio";
 import * as Speech from "expo-speech";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { BackButton } from "../components/BackButton";
 import { Mascot } from "../components/Mascot";
 import { Hanja, HANJA_8 } from "../data/hanja8";
@@ -13,7 +13,10 @@ import { playWin, SPEECH_OPTS } from "../utils/sound";
 type Phase = "start" | "play" | "result";
 // q10: 무작위 10문제 / q30: 30자 전부 / retry: 틀린 한자만
 type Mode = "q10" | "q30" | "retry";
-const MODE_LABEL: Record<Mode, string> = { q10: "10문제", q30: "30문제", retry: "틀린 한자" };
+const MODE_LABEL: Record<Mode, string> = { q10: "10문제", q30: "전체", retry: "틀린 한자" };
+
+// 문제 한자 박스 크기: 화면 높이에서 위·아래 UI(경로 줄, 마스코트, 보기 4개 등)를 뺀 공간에 맞춘다.
+const PROMPT_RESERVED_H = 520;
 
 // 괄호 안 보조 훈은 읽지 않는다 ("해(날) 일" → "해 일")
 function speakHanja(h: Hanja) {
@@ -27,6 +30,9 @@ function wrongHanja(wrongMap: WrongMap): Hanja[] {
 }
 
 export function HanjaQuizScreen({ onBack }: { onBack: () => void }) {
+  const { width: winW, height: winH } = useWindowDimensions();
+  const boxH = Math.min(420, Math.max(160, winH - PROMPT_RESERVED_H));
+  const boxW = Math.min(boxH * 1.15, winW * 0.8);
   const [phase, setPhase] = useState<Phase>("start");
   const [wrongMap, setWrongMap] = useState<WrongMap>({});
   const [mode, setMode] = useState<Mode>("q10");
@@ -110,10 +116,10 @@ export function HanjaQuizScreen({ onBack }: { onBack: () => void }) {
         <Text style={styles.status}>어떻게 풀까?</Text>
         <Pressable onPress={() => start("q10")} style={styles.mode}>
           <Text style={styles.modeName}>📝 10문제</Text>
-          <Text style={styles.modeDesc}>30자 중 무작위 10문제</Text>
+          <Text style={styles.modeDesc}>30자 중 랜덤 10문제</Text>
         </Pressable>
         <Pressable onPress={() => start("q30")} style={styles.mode}>
-          <Text style={styles.modeName}>📝 30문제 (전체)</Text>
+          <Text style={styles.modeName}>📝 전체</Text>
           <Text style={styles.modeDesc}>8급 한자 30자 모두</Text>
         </Pressable>
         <Pressable
@@ -172,8 +178,8 @@ export function HanjaQuizScreen({ onBack }: { onBack: () => void }) {
       </Text>
       <Mascot size={64} message={message || "이 한자의 훈음은?"} />
 
-      <Pressable onPress={() => speakHanja(q.answer)} style={styles.prompt}>
-        <Text style={styles.char}>{q.answer.char}</Text>
+      <Pressable onPress={() => speakHanja(q.answer)} style={[styles.prompt, { width: boxW, height: boxH }]}>
+        <Text style={[styles.char, { fontSize: boxH * 0.6, lineHeight: boxH * 0.78 }]}>{q.answer.char}</Text>
       </Pressable>
 
       <View style={styles.choices}>
