@@ -16,7 +16,7 @@ type Mode = "q10" | "q30" | "retry";
 const MODE_LABEL: Record<Mode, string> = { q10: "10문제", q30: "전체", retry: "틀린 한자" };
 
 // 문제 한자 박스 크기: 화면 높이에서 위아래 여백, 문제 수·마스코트·보기 4개(약 354), 여유(16)를 뺀 공간에 맞춘다.
-const PROMPT_RESERVED_H = PAD.top + PAD.bottom + 354 + 16;
+const PROMPT_RESERVED_H = PAD.top + PAD.bottom + 334 + 16;
 
 // 괄호 안 보조 훈은 읽지 않는다 ("해(날) 일" → "해 일")
 function speakHanja(h: Hanja) {
@@ -213,8 +213,8 @@ const styles = StyleSheet.create({
   modeDesc: M.listDesc,
   prompt: { width: 200, height: 180, borderRadius: 28, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.92)", borderWidth: 2, borderColor: C.sky },
   char: { fontSize: 110, lineHeight: 140, color: C.text },
-  choices: { gap: 10, alignItems: "center" },
-  choice: { width: 260, paddingVertical: 12, borderRadius: 22, alignItems: "center", backgroundColor: "rgba(244,249,255,0.8)", borderWidth: 2, borderColor: C.sky },
+  choices: { gap: 8, alignItems: "center" },
+  choice: { width: 220, paddingVertical: 11, borderRadius: 18, alignItems: "center", backgroundColor: "rgba(244,249,255,0.8)", borderWidth: 2, borderColor: C.sky },
   choiceWrong: { backgroundColor: "rgba(201,211,220,0.7)", borderColor: C.gray, opacity: 0.6 },
   choiceRight: { backgroundColor: "rgba(168,230,185,0.9)", borderColor: "#5DBB7A" },
   choiceText: { fontSize: 20, fontWeight: "800", color: C.text },
