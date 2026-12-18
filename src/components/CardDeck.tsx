@@ -26,7 +26,8 @@ const HEADER_H = 52;
 const READING_H = 68;
 const SPEAKER_SIZE = 28;
 // 카드 밖 세로 공간: 위아래 여백 + 제목·번호·이동 버튼·옵션·간격(약 200, 카드 아래 여유 포함)
-const RESERVED_H = PAD.top + PAD.bottom + 200;
+const DECK_PAD = { top: 110, bottom: 64 }; // 위: 뒤로가기·경로 줄 바로 아래, 아래: 배포 배지·홈바 여유
+const RESERVED_H = DECK_PAD.top + DECK_PAD.bottom + 190;
 
 function Toggle({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
   return (
@@ -209,7 +210,7 @@ export function CardDeck<T>({ title, items, keyOf, renderFront, renderReading, s
 }
 
 const styles = StyleSheet.create({
-  wrap: { ...M.wrap, gap: 12 },
+  wrap: { ...M.wrap, gap: 10, paddingTop: DECK_PAD.top, paddingBottom: DECK_PAD.bottom },
   title: M.title,
   counter: { fontSize: 14, fontWeight: "700", color: C.muted },
   pager: { alignSelf: "stretch", height: 360 },
