@@ -1,7 +1,9 @@
 import * as Speech from "expo-speech";
 import { StyleSheet, Text } from "react-native";
-import { CardDeck } from "../components/CardDeck";
+import { SvgXml } from "react-native-svg";
+import { CARD_IMAGE_SIZE, CardDeck } from "../components/CardDeck";
 import { HANJA_8, Hanja } from "../data/hanja8";
+import { HANJA_IMAGES } from "../data/hanjaImages";
 import { C } from "../theme";
 
 // "남자(사내)" → "남자 남": 괄호 안 내용은 읽지 않는다
@@ -22,6 +24,10 @@ export function HanjaScreen({ onBack }: { onBack: () => void }) {
           {h.meaning} <Text style={[styles.sound, { fontSize: 28 * k }]}>{h.sound}</Text>
         </Text>
       )}
+      renderImage={(h, k) => {
+        const xml = HANJA_IMAGES[h.char];
+        return xml ? <SvgXml xml={xml} width={CARD_IMAGE_SIZE * k} height={CARD_IMAGE_SIZE * k} /> : null;
+      }}
       speak={speak}
       hideLabel="음·뜻 가리기"
       onBack={onBack}

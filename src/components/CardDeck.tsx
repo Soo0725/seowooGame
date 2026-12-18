@@ -19,6 +19,12 @@ const AUTO_MS = 3000;
 const BASE_W = 260;
 const BASE_H = 340;
 const MAX_SCALE = 2.4;
+/** 위 띠 왼쪽 그림 칸의 기본 크기 (scale 곱해서 사용). 그림을 가리면 이 칸 가운데에 "?"가 나온다. */
+export const CARD_IMAGE_SIZE = 40;
+// 카드는 위 띠(그림·🔊) / 한자 / 아래 음·뜻 띠 3칸
+const HEADER_H = 52;
+const READING_H = 68;
+const SPEAKER_SIZE = 28;
 // 카드 위·아래 UI(뒤로가기·경로 줄, 제목, 이동 버튼, 옵션 등)가 차지하는 세로 공간
 const RESERVED_H = 380;
 
@@ -44,10 +50,12 @@ type Props<T> = {
   /** 음성으로 읽기 */
   speak: (item: T) => void;
   hideLabel: string;
+  /** 카드 왼쪽 위에 작게 보여줄 그림 (없으면 null). 주면 "그림 가리기" 옵션이 생김 */
+  renderImage?: (item: T, scale: number) => ReactNode;
   onBack: () => void;
 };
 
-export function CardDeck<T>({ title, items, keyOf, renderFront, renderReading, speak, hideLabel, onBack }: Props<T>) {
+export function CardDeck<T>({ title, items, keyOf, renderFront, renderReading, speak, hideLabel, renderImage, onBack }: Props<T>) {
   const { width: winW, height: winH } = useWindowDimensions();
   // 가로·세로 모두 화면에 맞는 가장 큰 배율 (패드에서는 크게, 작은 화면에서는 넘치지 않게)
   const scale = Math.min(MAX_SCALE, (winW * 0.8) / BASE_W, Math.max(280, winH - RESERVED_H) / BASE_H);
@@ -57,6 +65,7 @@ export function CardDeck<T>({ title, items, keyOf, renderFront, renderReading, s
   const [index, setIndex] = useState(0);
   const [auto, setAuto] = useState(false);
   const [hide, setHide] = useState(false);
+  const [hideImg, setHideImg] = useState(false);
   const [voice, setVoice] = useState(true);
   // 가려진 상태에서 카드를 눌러 잠깐 보기 위한 목록
   const [revealed, setRevealed] = useState<Set<number>>(new Set());
@@ -122,18 +131,30 @@ export function CardDeck<T>({ title, items, keyOf, renderFront, renderReading, s
           >
             {items.map((h, i) => {
               const shown = !hide || revealed.has(i);
+              const imgShown = !hideImg || revealed.has(i);
+              const image = renderImage?.(h, scale) ?? null;
               return (
                 <View key={keyOf(h)} style={{ width, alignItems: "center", justifyContent: "center" }}>
-                  <Pressable onPress={() => hide && toggleReveal(i)} style={[styles.card, { width: cardW, height: cardH, borderRadius: 28 * scale }]}>
-                    <View style={[styles.front, { paddingTop: 20 * scale }]}>{renderFront(h, scale)}</View>
-                    <Pressable onPress={() => speak(h)} hitSlop={8} style={[styles.speaker, { top: 10 * scale, right: 10 * scale, width: 40 * scale, height: 40 * scale, borderRadius: 20 * scale }]}>
-                      <Text style={[styles.speakerText, { fontSize: 20 * scale }]}>🔊</Text>
-                    </Pressable>
-                    <View style={[styles.reading, { minHeight: 84 * scale, paddingVertical: 8 * scale }]}>
+                  <Pressable onPress={() => (hide || hideImg) && toggleReveal(i)} style={[styles.card, { width: cardW, height: cardH, borderRadius: 28 * scale }]}>
+                    {/* 위 띠: 왼쪽 그림 / 오른쪽 🔊 (아래 음·뜻 띠와 같은 배경) */}
+                    <View style={[styles.header, { height: HEADER_H * scale, paddingHorizontal: 12 * scale }]}>
+                      <View style={{ width: CARD_IMAGE_SIZE * scale, height: CARD_IMAGE_SIZE * scale, alignItems: "center", justifyContent: "center" }}>
+                        {image && (imgShown ? image : <Text style={[styles.hiddenText, { fontSize: 18 * scale }]}>?</Text>)}
+                      </View>
+                      <Pressable
+                        onPress={() => speak(h)}
+                        hitSlop={8}
+                        style={[styles.speaker, { width: SPEAKER_SIZE * scale, height: SPEAKER_SIZE * scale, borderRadius: (SPEAKER_SIZE / 2) * scale }]}
+                      >
+                        <Text style={[styles.speakerText, { fontSize: 14 * scale }]}>🔊</Text>
+                      </Pressable>
+                    </View>
+                    <View style={styles.front}>{renderFront(h, scale)}</View>
+                    <View style={[styles.reading, { minHeight: READING_H * scale, paddingVertical: 6 * scale }]}>
                       {shown ? (
                         renderReading(h, scale)
                       ) : (
-                        <Text style={[styles.hiddenText, { fontSize: 16 * scale }]}>? 눌러서 보기</Text>
+                        <Text style={[styles.hiddenText, { fontSize: 24 * scale }]}>?</Text>
                       )}
                     </View>
                   </Pressable>
@@ -165,6 +186,16 @@ export function CardDeck<T>({ title, items, keyOf, renderFront, renderReading, s
       <View style={styles.options}>
         <Toggle label="음성 읽기" on={voice} onPress={() => setVoice((v) => !v)} />
         <Toggle label="자동 넘기기 (3초)" on={auto} onPress={() => setAuto((v) => !v)} />
+        {renderImage && (
+          <Toggle
+            label="그림 가리기"
+            on={hideImg}
+            onPress={() => {
+              setHideImg((v) => !v);
+              setRevealed(new Set());
+            }}
+          />
+        )}
         <Toggle
           label={hideLabel}
           on={hide}
@@ -194,8 +225,9 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     overflow: "hidden",
   },
-  front: { flex: 1, alignSelf: "stretch", alignItems: "center", justifyContent: "center", paddingTop: 20 },
-  speaker: { position: "absolute", top: 10, right: 10, width: 40, height: 40, borderRadius: 20, backgroundColor: C.softA, alignItems: "center", justifyContent: "center" },
+  header: { alignSelf: "stretch", flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: C.softA },
+  front: { flex: 1, alignSelf: "stretch", alignItems: "center", justifyContent: "center" },
+  speaker: { width: 28, height: 28, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.9)", alignItems: "center", justifyContent: "center" },
   speakerText: { fontSize: 20 },
   reading: { alignSelf: "stretch", minHeight: 84, paddingVertical: 8, backgroundColor: C.softA, alignItems: "center", justifyContent: "center" },
   hiddenText: { fontSize: 16, color: C.muted, fontWeight: "700" },
