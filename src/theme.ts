@@ -14,10 +14,13 @@ export const C = {
   softA: "rgba(244,249,255,0.8)",
 };
 
+// 화면 위쪽에는 뒤로가기 버튼·메뉴 경로 줄(top 72 ~ 110)이 있으므로, 내용은 그 아래에서 시작한다.
+export const PAD = { top: 118, bottom: 32 };
+
 // 메뉴·선택 화면 공통 스타일 (화면마다 따로 정하지 말고 여기 값을 쓴다)
 export const M = {
   /** 화면 전체 틀 */
-  wrap: { flex: 1, alignSelf: "stretch", alignItems: "center", justifyContent: "center", gap: 16 } as const,
+  wrap: { flex: 1, alignSelf: "stretch", alignItems: "center", justifyContent: "center", gap: 16, paddingTop: PAD.top, paddingBottom: PAD.bottom } as const,
   /** 화면 제목 */
   title: { fontSize: 24, fontWeight: "800", color: C.skyDark } as const,
   /** 제목 아래 안내 문구 (예: "단계를 골라요") */

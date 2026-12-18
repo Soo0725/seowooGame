@@ -7,7 +7,7 @@ import { Mascot } from "../components/Mascot";
 import { Hanja, HANJA_8 } from "../data/hanja8";
 import { HanjaQuestion, makeHanjaQuestions, reading } from "../engines/hanja/quiz";
 import { loadWrong, recordAnswer, WrongMap } from "../storage/hanjaWrong";
-import { C, M } from "../theme";
+import { C, M, PAD } from "../theme";
 import { playWin, SPEECH_OPTS } from "../utils/sound";
 
 type Phase = "start" | "play" | "result";
@@ -15,8 +15,8 @@ type Phase = "start" | "play" | "result";
 type Mode = "q10" | "q30" | "retry";
 const MODE_LABEL: Record<Mode, string> = { q10: "10문제", q30: "전체", retry: "틀린 한자" };
 
-// 문제 한자 박스 크기: 화면 높이에서 위·아래 UI(경로 줄, 마스코트, 보기 4개 등)를 뺀 공간에 맞춘다.
-const PROMPT_RESERVED_H = 520;
+// 문제 한자 박스 크기: 화면 높이에서 위아래 여백, 문제 수·마스코트·보기 4개(약 354), 여유(16)를 뺀 공간에 맞춘다.
+const PROMPT_RESERVED_H = PAD.top + PAD.bottom + 354 + 16;
 
 // 괄호 안 보조 훈은 읽지 않는다 ("해(날) 일" → "해 일")
 function speakHanja(h: Hanja) {

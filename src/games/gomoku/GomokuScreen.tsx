@@ -13,7 +13,7 @@ import {
   createBoard,
   placeStone,
 } from "../../engines/gomoku/rules";
-import { C, M } from "../../theme";
+import { C, M, PAD } from "../../theme";
 
 export function GomokuScreen({ onExit }: { onExit: () => void }) {
   const [level, setLevel] = useState<Level | null>(null);
@@ -45,9 +45,10 @@ function LevelSelect({ onSelect, onExit }: { onSelect: (l: Level) => void; onExi
 }
 
 function Game({ level, onBack }: { level: Level; onBack: () => void }) {
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const { size, winLength } = level;
-  const cell = Math.floor(Math.min(width - 40, 520) / size);
+  // 판 크기: 가로뿐 아니라 세로에도 맞춘다 (위아래 여백 + 제목·마스코트·버튼 등 약 190)
+  const cell = Math.floor(Math.min(width - 40, 520, height - PAD.top - PAD.bottom - 190) / size);
   const boardPx = cell * size;
 
   const [board, setBoard] = useState<Board>(() => createBoard(size));
@@ -187,7 +188,7 @@ function Game({ level, onBack }: { level: Level; onBack: () => void }) {
 
 const styles = StyleSheet.create({
   menu: M.wrap,
-  gameWrap: { flex: 1, alignSelf: "stretch", alignItems: "center", justifyContent: "center" },
+  gameWrap: { flex: 1, alignSelf: "stretch", alignItems: "center", justifyContent: "center", paddingTop: PAD.top, paddingBottom: PAD.bottom },
   game: { alignItems: "center", gap: 12 },
   title: M.title,
   status: M.status,

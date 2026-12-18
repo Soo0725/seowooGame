@@ -11,7 +11,7 @@ import {
   View,
 } from "react-native";
 import * as Speech from "expo-speech";
-import { C, M } from "../theme";
+import { C, M, PAD } from "../theme";
 import { BackButton } from "./BackButton";
 
 const AUTO_MS = 3000;
@@ -25,14 +25,13 @@ export const CARD_IMAGE_SIZE = 40;
 const HEADER_H = 52;
 const READING_H = 68;
 const SPEAKER_SIZE = 28;
-// 카드 위·아래 UI(뒤로가기·경로 줄, 제목, 이동 버튼, 옵션 등)가 차지하는 세로 공간
-const RESERVED_H = 380;
+// 카드 밖 세로 공간: 위아래 여백 + 제목·번호·이동 버튼·옵션·간격(약 200, 카드 아래 여유 포함)
+const RESERVED_H = PAD.top + PAD.bottom + 200;
 
 function Toggle({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={[styles.opt, on && styles.optOn]}>
-      <Text style={[styles.optText, on && styles.optTextOn]}>
-        {on ? "✔ " : ""}
+      <Text numberOfLines={1} style={[styles.optText, on && styles.optTextOn]}>
         {label}
       </Text>
     </Pressable>
@@ -185,7 +184,7 @@ export function CardDeck<T>({ title, items, keyOf, renderFront, renderReading, s
 
       <View style={styles.options}>
         <Toggle label="음성 읽기" on={voice} onPress={() => setVoice((v) => !v)} />
-        <Toggle label="자동 넘기기 (3초)" on={auto} onPress={() => setAuto((v) => !v)} />
+        <Toggle label="자동 넘기기" on={auto} onPress={() => setAuto((v) => !v)} />
         {renderImage && (
           <Toggle
             label="그림 가리기"
@@ -210,7 +209,7 @@ export function CardDeck<T>({ title, items, keyOf, renderFront, renderReading, s
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1, alignSelf: "stretch", alignItems: "center", justifyContent: "center", gap: 12 },
+  wrap: { ...M.wrap, gap: 12 },
   title: M.title,
   counter: { fontSize: 14, fontWeight: "700", color: C.muted },
   pager: { alignSelf: "stretch", height: 360 },
@@ -236,9 +235,10 @@ const styles = StyleSheet.create({
   arrow: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.skyA, alignItems: "center", justifyContent: "center" },
   arrowOff: { backgroundColor: C.grayA },
   arrowText: { fontSize: 16, color: "#fff", fontWeight: "800" },
-  options: { flexDirection: "row", gap: 10, flexWrap: "wrap", justifyContent: "center" },
-  opt: { paddingVertical: 10, paddingHorizontal: 16, borderRadius: 20, backgroundColor: "rgba(244,249,255,0.55)", borderWidth: 1.5, borderColor: C.line },
+  // 옵션 칩은 작게 만들어 한 줄에 모두 놓는다 (켜짐은 배경색으로 구분)
+  options: { flexDirection: "row", gap: 6, justifyContent: "center", paddingHorizontal: 8, alignSelf: "stretch" },
+  opt: { flexShrink: 1, paddingVertical: 7, paddingHorizontal: 8, borderRadius: 16, backgroundColor: "rgba(244,249,255,0.55)", borderWidth: 1.5, borderColor: C.line },
   optOn: { backgroundColor: C.skyA, borderColor: C.sky },
-  optText: { fontSize: 14, fontWeight: "700", color: C.skyDark },
+  optText: { fontSize: 12, fontWeight: "700", color: C.skyDark },
   optTextOn: { color: "#fff" },
 });
