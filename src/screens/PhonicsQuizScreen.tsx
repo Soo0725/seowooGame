@@ -1,41 +1,13 @@
-import { createAudioPlayer, setAudioModeAsync } from "expo-audio";
+import { setAudioModeAsync } from "expo-audio";
 import * as Speech from "expo-speech";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { BackButton } from "../components/BackButton";
 import { Mascot } from "../components/Mascot";
 import { Letter } from "../data/alphabet";
 import { LEVELS, makeQuestions, Question } from "../engines/phonics/quiz";
-import { C } from "../theme";
-
-const WIN_SOUND = require("../../assets/sounds/win.wav");
-
-// iOS: 음성이 앱의 오디오 세션을 같이 쓰게 해서 효과음과 충돌하지 않게 한다 (다른 플랫폼은 무시)
-const SPEECH_OPTS = { useApplicationAudioSession: true };
-
-// 효과음은 재생할 때마다 새 플레이어를 만들어 쓴다.
-// (한 플레이어를 되감아 재사용하면 iOS에서 두 번째부터 소리가 안 나는 경우가 있음)
-async function playWin() {
-  // 아이폰: 음성(TTS)이 끝나면 오디오 세션이 꺼질 수 있어서, 재생 직전에 다시 켜 준다.
-  // 웹(사파리)은 터치 직후 즉시 재생해야 하므로 기다리지 않는다.
-  if (Platform.OS !== "web") {
-    await setAudioModeAsync({ playsInSilentMode: true }).catch(() => {});
-  }
-  const player = createAudioPlayer(WIN_SOUND);
-  let done = false;
-  const release = () => {
-    if (done) return;
-    done = true;
-    try {
-      player.remove();
-    } catch {}
-  };
-  player.addListener("playbackStatusUpdate", (st) => {
-    if (st.didJustFinish) release();
-  });
-  setTimeout(release, 4000); // 안전장치
-  player.play();
-}
+import { C, M } from "../theme";
+import { playWin, SPEECH_OPTS } from "../utils/sound";
 
 type Phase = "level" | "play" | "result";
 
@@ -203,14 +175,14 @@ export function PhonicsQuizScreen({ onBack }: { onBack: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1, alignSelf: "stretch", alignItems: "center", justifyContent: "center", gap: 18 },
-  title: { fontSize: 24, fontWeight: "800", color: C.skyDark },
-  sub: { fontSize: 15, color: C.text },
+  wrap: M.wrap,
+  title: M.title,
+  sub: M.status,
   counter: { fontSize: 14, fontWeight: "700", color: C.muted },
   levels: { gap: 10, alignItems: "center" },
-  level: { width: 240, paddingVertical: 12, borderRadius: 20, alignItems: "center", backgroundColor: "rgba(244,249,255,0.55)", borderWidth: 1.5, borderColor: C.sky },
-  levelName: { fontSize: 18, fontWeight: "800", color: C.text },
-  levelLetters: { fontSize: 13, color: C.muted, marginTop: 2, letterSpacing: 1 },
+  level: M.listCard,
+  levelName: M.listName,
+  levelLetters: { ...M.listDesc, letterSpacing: 1 },
   prompt: { width: 240, minHeight: 150, borderRadius: 28, alignItems: "center", justifyContent: "center", gap: 6, backgroundColor: "rgba(255,255,255,0.92)", borderWidth: 2, borderColor: C.sky },
   picture: { fontSize: 72 },
   listen: { fontSize: 20, fontWeight: "800", color: C.skyDark },

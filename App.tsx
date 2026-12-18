@@ -1,19 +1,39 @@
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
+import { Breadcrumb, Crumb } from "./src/components/Breadcrumb";
 import { AlphabetScreen } from "./src/screens/AlphabetScreen";
 import { GomokuScreen } from "./src/games/gomoku/GomokuScreen";
 import { GameListScreen } from "./src/screens/GameListScreen";
 import { HanjaScreen } from "./src/screens/HanjaScreen";
+import { HanjaQuizScreen } from "./src/screens/HanjaQuizScreen";
 import { HomeScreen } from "./src/screens/HomeScreen";
 import { PhonicsQuizScreen } from "./src/screens/PhonicsQuizScreen";
-import { StudyScreen } from "./src/screens/StudyScreen";
+import { EnglishMenuScreen, HanjaMenuScreen, StudyScreen } from "./src/screens/StudyScreen";
 import { C } from "./src/theme";
 
-type Screen = "home" | "games" | "study" | "hanja" | "alphabet" | "phonicsQuiz" | "gomoku";
+type Screen = "home" | "games" | "study" | "hanjaMenu" | "englishMenu" | "hanja" | "hanjaQuiz" | "alphabet" | "phonicsQuiz" | "gomoku";
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>("home");
+
+  // 모든 화면 공통: 메뉴 경로 (앞쪽 항목은 눌러서 해당 메뉴로 이동, 홈은 표시 안 함)
+  // 공부하기 하위 화면의 메뉴 경로 (앞쪽 항목은 눌러서 해당 메뉴로 이동)
+  const study: Crumb = { label: "공부하기", onPress: () => setScreen("study") };
+  const hanjaMenu: Crumb = { label: "한자", onPress: () => setScreen("hanjaMenu") };
+  const englishMenu: Crumb = { label: "영어", onPress: () => setScreen("englishMenu") };
+  const games: Crumb = { label: "게임하기", onPress: () => setScreen("games") };
+  const crumbs: Partial<Record<Screen, Crumb[]>> = {
+    games: [{ label: "게임하기" }],
+    gomoku: [games, { label: "오목" }],
+    study: [{ label: "공부하기" }],
+    hanjaMenu: [study, { label: "한자" }],
+    englishMenu: [study, { label: "영어" }],
+    hanja: [study, hanjaMenu, { label: "8급 한자 카드" }],
+    hanjaQuiz: [study, hanjaMenu, { label: "한자 퀴즈" }],
+    alphabet: [study, englishMenu, { label: "알파벳" }],
+    phonicsQuiz: [study, englishMenu, { label: "파닉스 퀴즈" }],
+  };
 
   return (
     <View style={styles.bg}>
@@ -34,10 +54,18 @@ export default function App() {
         {screen === "study" && (
           <StudyScreen onSelect={(id) => setScreen(id)} onBack={() => setScreen("home")} />
         )}
-        {screen === "hanja" && <HanjaScreen onBack={() => setScreen("study")} />}
-        {screen === "alphabet" && <AlphabetScreen onBack={() => setScreen("study")} />}
-        {screen === "phonicsQuiz" && <PhonicsQuizScreen onBack={() => setScreen("study")} />}
+        {screen === "hanjaMenu" && (
+          <HanjaMenuScreen onSelect={(id) => setScreen(id)} onBack={() => setScreen("study")} />
+        )}
+        {screen === "englishMenu" && (
+          <EnglishMenuScreen onSelect={(id) => setScreen(id)} onBack={() => setScreen("study")} />
+        )}
+        {screen === "hanja" && <HanjaScreen onBack={() => setScreen("hanjaMenu")} />}
+        {screen === "hanjaQuiz" && <HanjaQuizScreen onBack={() => setScreen("hanjaMenu")} />}
+        {screen === "alphabet" && <AlphabetScreen onBack={() => setScreen("englishMenu")} />}
+        {screen === "phonicsQuiz" && <PhonicsQuizScreen onBack={() => setScreen("englishMenu")} />}
         {screen === "gomoku" && <GomokuScreen onExit={() => setScreen("games")} />}
+        {crumbs[screen] && <Breadcrumb items={crumbs[screen]} />}
         <StatusBar style="dark" />
       </View>
     </View>

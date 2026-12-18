@@ -13,7 +13,7 @@ import {
   createBoard,
   placeStone,
 } from "../../engines/gomoku/rules";
-import { C } from "../../theme";
+import { C, M } from "../../theme";
 
 export function GomokuScreen({ onExit }: { onExit: () => void }) {
   const [level, setLevel] = useState<Level | null>(null);
@@ -186,22 +186,14 @@ function Game({ level, onBack }: { level: Level; onBack: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  menu: { flex: 1, alignSelf: "stretch", alignItems: "center", justifyContent: "center", gap: 14 },
+  menu: M.wrap,
   gameWrap: { flex: 1, alignSelf: "stretch", alignItems: "center", justifyContent: "center" },
   game: { alignItems: "center", gap: 12 },
-  title: { fontSize: 22, fontWeight: "800", color: C.skyDark },
-  status: { fontSize: 16, fontWeight: "600", color: C.text },
-  levelBtn: {
-    backgroundColor: "rgba(244,249,255,0.55)",
-    width: 240,
-    paddingVertical: 12,
-    borderRadius: 22,
-    alignItems: "center",
-    borderWidth: 1.5,
-    borderColor: C.sky,
-  },
-  levelName: { color: C.skyDark, fontSize: 18, fontWeight: "800" },
-  levelDesc: { color: C.text, fontSize: 12, marginTop: 2 },
+  title: M.title,
+  status: M.status,
+  levelBtn: M.listCard,
+  levelName: M.listName,
+  levelDesc: M.listDesc,
   boardFrame: { backgroundColor: C.soft, borderRadius: 24, borderWidth: 2, borderColor: C.line },
   board: { backgroundColor: C.bg, borderRadius: 18, overflow: "hidden" },
   cell: { alignItems: "center", justifyContent: "center", borderWidth: 0.5, borderColor: C.line },

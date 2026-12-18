@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { BackButton } from "../components/BackButton";
-import { C } from "../theme";
+import { C, M } from "../theme";
 
 export type GameId = "gomoku";
 
@@ -39,12 +39,12 @@ export function GameListScreen({ onSelect, onBack }: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1, alignSelf: "stretch", alignItems: "center", justifyContent: "center", gap: 16 },
-  title: { fontSize: 24, fontWeight: "800", color: C.skyDark },
+  wrap: M.wrap,
+  title: M.title,
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 12, width: 260 },
-  item: { width: 124, height: 124, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(244,249,255,0.55)", borderWidth: 1.5, borderColor: C.sky },
+  item: M.squareCard,
   disabled: { backgroundColor: "rgba(247,248,249,0.45)", borderColor: C.line },
-  emoji: { fontSize: 34 },
-  name: { fontSize: 18, fontWeight: "800", color: C.text, marginTop: 4 },
+  emoji: M.squareEmoji,
+  name: M.squareName,
   soon: { fontSize: 11, color: C.muted, marginTop: 2 },
 });

@@ -7,13 +7,20 @@ import {
   ScrollViewInstance,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from "react-native";
 import * as Speech from "expo-speech";
-import { C } from "../theme";
+import { C, M } from "../theme";
 import { BackButton } from "./BackButton";
 
 const AUTO_MS = 3000;
+// 카드 기준 크기(스케일 1.0). 화면 크기에 비례해 키운다.
+const BASE_W = 260;
+const BASE_H = 340;
+const MAX_SCALE = 2.4;
+// 카드 위·아래 UI(뒤로가기·경로 줄, 제목, 이동 버튼, 옵션 등)가 차지하는 세로 공간
+const RESERVED_H = 380;
 
 function Toggle({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
   return (
@@ -30,10 +37,10 @@ type Props<T> = {
   title: string;
   items: T[];
   keyOf: (item: T) => string;
-  /** 카드 윗부분(큰 글자) */
-  renderFront: (item: T) => ReactNode;
+  /** 카드 윗부분(큰 글자). scale은 기본 크기 대비 배율 */
+  renderFront: (item: T, scale: number) => ReactNode;
   /** 카드 아랫부분(읽는 법·뜻) — 가리기 대상 */
-  renderReading: (item: T) => ReactNode;
+  renderReading: (item: T, scale: number) => ReactNode;
   /** 음성으로 읽기 */
   speak: (item: T) => void;
   hideLabel: string;
@@ -41,6 +48,11 @@ type Props<T> = {
 };
 
 export function CardDeck<T>({ title, items, keyOf, renderFront, renderReading, speak, hideLabel, onBack }: Props<T>) {
+  const { width: winW, height: winH } = useWindowDimensions();
+  // 가로·세로 모두 화면에 맞는 가장 큰 배율 (패드에서는 크게, 작은 화면에서는 넘치지 않게)
+  const scale = Math.min(MAX_SCALE, (winW * 0.8) / BASE_W, Math.max(280, winH - RESERVED_H) / BASE_H);
+  const cardW = BASE_W * scale;
+  const cardH = BASE_H * scale;
   const [width, setWidth] = useState(0);
   const [index, setIndex] = useState(0);
   const [auto, setAuto] = useState(false);
@@ -98,7 +110,7 @@ export function CardDeck<T>({ title, items, keyOf, renderFront, renderReading, s
         {index + 1} / {total}
       </Text>
 
-      <View style={styles.pager} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      <View style={[styles.pager, { height: cardH + 20 }]} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         {width > 0 && (
           <ScrollView
             ref={scrollRef}
@@ -112,16 +124,16 @@ export function CardDeck<T>({ title, items, keyOf, renderFront, renderReading, s
               const shown = !hide || revealed.has(i);
               return (
                 <View key={keyOf(h)} style={{ width, alignItems: "center", justifyContent: "center" }}>
-                  <Pressable onPress={() => hide && toggleReveal(i)} style={styles.card}>
-                    <View style={styles.front}>{renderFront(h)}</View>
-                    <Pressable onPress={() => speak(h)} hitSlop={8} style={styles.speaker}>
-                      <Text style={styles.speakerText}>🔊</Text>
+                  <Pressable onPress={() => hide && toggleReveal(i)} style={[styles.card, { width: cardW, height: cardH, borderRadius: 28 * scale }]}>
+                    <View style={[styles.front, { paddingTop: 20 * scale }]}>{renderFront(h, scale)}</View>
+                    <Pressable onPress={() => speak(h)} hitSlop={8} style={[styles.speaker, { top: 10 * scale, right: 10 * scale, width: 40 * scale, height: 40 * scale, borderRadius: 20 * scale }]}>
+                      <Text style={[styles.speakerText, { fontSize: 20 * scale }]}>🔊</Text>
                     </Pressable>
-                    <View style={styles.reading}>
+                    <View style={[styles.reading, { minHeight: 84 * scale, paddingVertical: 8 * scale }]}>
                       {shown ? (
-                        renderReading(h)
+                        renderReading(h, scale)
                       ) : (
-                        <Text style={styles.hiddenText}>? 눌러서 보기</Text>
+                        <Text style={[styles.hiddenText, { fontSize: 16 * scale }]}>? 눌러서 보기</Text>
                       )}
                     </View>
                   </Pressable>
@@ -168,7 +180,7 @@ export function CardDeck<T>({ title, items, keyOf, renderFront, renderReading, s
 
 const styles = StyleSheet.create({
   wrap: { flex: 1, alignSelf: "stretch", alignItems: "center", justifyContent: "center", gap: 12 },
-  title: { fontSize: 24, fontWeight: "800", color: C.skyDark },
+  title: M.title,
   counter: { fontSize: 14, fontWeight: "700", color: C.muted },
   pager: { alignSelf: "stretch", height: 360 },
   card: {

@@ -18,18 +18,18 @@ export function AlphabetScreen({ onBack }: { onBack: () => void }) {
       title="알파벳 카드"
       items={ALPHABET}
       keyOf={(l) => l.upper}
-      renderFront={(l) => (
-        <View style={styles.letters}>
-          <Text style={styles.letter}>{l.upper}</Text>
-          <Text style={styles.letter}>{l.lower}</Text>
+      renderFront={(l, k) => (
+        <View style={[styles.letters, { gap: 28 * k }]}>
+          <Text style={[styles.letter, { fontSize: 110 * k, lineHeight: 150 * k }]}>{l.upper}</Text>
+          <Text style={[styles.letter, { fontSize: 110 * k, lineHeight: 150 * k }]}>{l.lower}</Text>
         </View>
       )}
-      renderReading={(l) => (
+      renderReading={(l, k) => (
         <View style={styles.reading}>
-          <Text style={styles.phonics}>
-            /{l.ipa}/ <Text style={styles.ko}>{l.ko}</Text>
+          <Text style={[styles.phonics, { fontSize: 20 * k }]}>
+            /{l.ipa}/ <Text style={[styles.ko, { fontSize: 28 * k }]}>{l.ko}</Text>
           </Text>
-          <Text style={styles.word}>
+          <Text style={[styles.word, { fontSize: 18 * k }]}>
             {l.emoji} {l.word}
           </Text>
         </View>

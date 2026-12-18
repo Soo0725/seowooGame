@@ -4,7 +4,7 @@ import { CardDeck } from "../components/CardDeck";
 import { HANJA_8, Hanja } from "../data/hanja8";
 import { C } from "../theme";
 
-// "사내(남자)" → "사내 남": 괄호 안 내용은 읽지 않는다
+// "남자(사내)" → "남자 남": 괄호 안 내용은 읽지 않는다
 function speak(h: Hanja) {
   Speech.stop();
   Speech.speak(`${h.meaning.replace(/\([^)]*\)/g, "").trim()} ${h.sound}`, { language: "ko-KR", rate: 0.85 });
@@ -16,10 +16,10 @@ export function HanjaScreen({ onBack }: { onBack: () => void }) {
       title="한자 카드"
       items={HANJA_8}
       keyOf={(h) => h.char}
-      renderFront={(h) => <Text style={styles.char}>{h.char}</Text>}
-      renderReading={(h) => (
-        <Text style={styles.meaning}>
-          {h.meaning} <Text style={styles.sound}>{h.sound}</Text>
+      renderFront={(h, k) => <Text style={[styles.char, { fontSize: 140 * k, lineHeight: 190 * k }]}>{h.char}</Text>}
+      renderReading={(h, k) => (
+        <Text style={[styles.meaning, { fontSize: 22 * k }]}>
+          {h.meaning} <Text style={[styles.sound, { fontSize: 28 * k }]}>{h.sound}</Text>
         </Text>
       )}
       speak={speak}
